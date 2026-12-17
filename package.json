@@ -1,0 +1,13 @@
+{
+  "name": "heyhomex-next-nest-platform",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @heyhomex/web --filter @heyhomex/api dev",
+    "build": "pnpm --filter @heyhomex/api build && pnpm --filter @heyhomex/web build",
+    "typecheck": "pnpm --filter @heyhomex/api typecheck && pnpm --filter @heyhomex/web typecheck",
+    "lint": "pnpm --filter @heyhomex/api lint && pnpm --filter @heyhomex/web lint",
+    "test": "pnpm --filter @heyhomex/api test && pnpm --filter @heyhomex/web test"
+  }
+}

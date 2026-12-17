@@ -1,0 +1,1252 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoleSlug {
+  ADMIN
+  CMS_MANAGER
+  KAMAINA
+  MILITARY
+  INVESTOR
+  AGENT
+  ADVERTISER
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING
+}
+
+enum AuthChallengePurpose {
+  REGISTER
+  RESET_PASSWORD
+}
+
+enum ListingStatus {
+  DRAFT
+  PUBLISHED
+  PENDING_REVIEW
+  ARCHIVED
+}
+
+enum ListingType {
+  SALE
+  RENT
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  TOUR_SCHEDULED
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+enum BillingInterval {
+  MONTHLY
+  ANNUAL
+}
+
+enum MessageTemplateType {
+  EMAIL
+  SMS
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum AdvertisementStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  PAUSED
+  REJECTED
+  EXPIRED
+}
+
+enum NotificationType {
+  SYSTEM
+  LEAD
+  SUBSCRIPTION
+  LISTING
+  ADVERTISEMENT
+}
+
+enum CmsOptionType {
+  GENDER
+  RELIGION
+  TAG
+  YEAR
+  PROFESSION
+}
+
+enum CmsCategoryType {
+  EVENT
+  NEWS
+  PORTFOLIO
+  TUTORIAL
+}
+
+enum CmsContentType {
+  EVENT
+  NEWS
+  PORTFOLIO
+  TUTORIAL
+}
+
+model User {
+  id                  String                    @id @default(cuid())
+  email               String                    @unique
+  passwordHash        String
+  firstName           String
+  middleName          String?
+  lastName            String
+  countryCode         String?
+  phone               String?
+  avatarUrl           String?
+  profession          String?
+  bio                 String?
+  coverImageUrl       String?
+  otherPictures       Json?
+  profileVideos       Json?
+  licenseNumber       String?
+  brokerId            String?
+  phoneExtension      String?
+  isRegisteredAgent   Boolean                   @default(false)
+  status              UserStatus                @default(ACTIVE)
+  currentRole         RoleSlug?
+  adminRoleId         String?
+  dateOfBirth         DateTime?
+  genderId            String?
+  religionId          String?
+  nationalityId       String?
+  vulnerabilityInfo   String?
+  presentCountryId    String?
+  presentStreet       String?
+  presentCity         String?
+  presentProvince     String?
+  presentPostalCode   String?
+  sameAsPresent       Boolean                   @default(false)
+  permanentCountryId  String?
+  permanentStreet     String?
+  permanentCity       String?
+  permanentProvince   String?
+  permanentPostalCode String?
+  emailVerifiedAt     DateTime?
+  onboardingComplete  Boolean                   @default(false)
+  deletedAt           DateTime?
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+  roles               UserRole[]
+  ownedProperties     Property[]                @relation("PropertyAgent")
+  favoriteProperties  FavoriteProperty[]
+  favoriteVideos      FavoriteVideo[]
+  requestedLeads      Lead[]                    @relation("LeadRequester")
+  assignedLeads       Lead[]                    @relation("LeadAgent")
+  subscriptions       Subscription[]
+  payments            Payment[]
+  advertisements      Advertisement[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  adminRole           AdminRole?                @relation(fields: [adminRoleId], references: [id], onDelete: SetNull)
+  gender              CmsOption?                @relation("UserGender", fields: [genderId], references: [id], onDelete: SetNull)
+  religion            CmsOption?                @relation("UserReligion", fields: [religionId], references: [id], onDelete: SetNull)
+  nationality         Country?                  @relation("UserNationality", fields: [nationalityId], references: [id], onDelete: SetNull)
+  presentCountry      Country?                  @relation("UserPresentCountry", fields: [presentCountryId], references: [id], onDelete: SetNull)
+  permanentCountry    Country?                  @relation("UserPermanentCountry", fields: [permanentCountryId], references: [id], onDelete: SetNull)
+  googleCalendar      GoogleCalendarConnection?
+  onboardingAnswers   UserOnboardingAnswer[]
+  lifestyleReports    LifestyleReport[]
+  lifestyleUsage      LifestyleReportUsage[]
+
+  @@index([status])
+  @@index([isRegisteredAgent, status])
+  @@index([adminRoleId])
+  @@index([deletedAt, status, createdAt])
+  @@index([genderId])
+  @@index([religionId])
+  @@index([nationalityId])
+  @@index([presentCountryId])
+  @@index([permanentCountryId])
+}
+
+model GoogleCalendarConnection {
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  accessTokenEncrypted  String
+  refreshTokenEncrypted String?
+  expiresAt             DateTime
+  scope                 String?
+  tokenType             String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model UserRole {
+  id        String   @id @default(cuid())
+  userId    String
+  role      RoleSlug
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role])
+  @@index([role])
+}
+
+model AuthChallenge {
+  id          String               @id @default(cuid())
+  email       String
+  purpose     AuthChallengePurpose
+  codeHash    String
+  expiresAt   DateTime
+  attempts    Int                  @default(0)
+  maxAttempts Int                  @default(5)
+  verifiedAt  DateTime?
+  consumedAt  DateTime?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@index([email, purpose, createdAt])
+  @@index([expiresAt, consumedAt])
+}
+
+model AdminRole {
+  id             String                @id @default(cuid())
+  roleName       String
+  normalizedName String                @unique
+  active         Boolean               @default(false)
+  deletedAt      DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  users          User[]
+  permissions    AdminRolePermission[]
+
+  @@index([active, deletedAt])
+  @@index([createdAt])
+}
+
+model AdminRolePermission {
+  id        String    @id @default(cuid())
+  roleId    String
+  nodeKey   String
+  canView   Boolean   @default(false)
+  canAdd    Boolean   @default(false)
+  canEdit   Boolean   @default(false)
+  canDelete Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  role      AdminRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, nodeKey])
+  @@index([roleId])
+}
+
+model Property {
+  id               String             @id @default(cuid())
+  slug             String             @unique
+  name             String
+  description      String
+  address          String
+  city             String
+  state            String
+  postalCode       String
+  price            Decimal            @db.Decimal(14, 2)
+  beds             Int
+  baths            Decimal            @db.Decimal(4, 1)
+  squareFeet       Int
+  category         String
+  homeType         String
+  listingType      ListingType
+  status           ListingStatus      @default(DRAFT)
+  latitude         Decimal?           @db.Decimal(10, 7)
+  longitude        Decimal?           @db.Decimal(10, 7)
+  featured         Boolean            @default(false)
+  publishedAt      DateTime?
+  agentId          String
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  agent            User               @relation("PropertyAgent", fields: [agentId], references: [id])
+  images           PropertyImage[]
+  favorites        FavoriteProperty[]
+  leads            Lead[]
+  lifestyleReports LifestyleReport[]
+
+  @@index([status, createdAt])
+  @@index([city, category, homeType])
+  @@index([latitude, longitude])
+  @@index([agentId])
+}
+
+model LifestyleReport {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  role       RoleSlug
+  reportDate DateTime @db.Date
+  payload    Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId, role, reportDate])
+  @@index([userId, reportDate])
+  @@index([propertyId, createdAt])
+}
+
+model LifestyleReportUsage {
+  id          String   @id @default(cuid())
+  userId      String
+  role        RoleSlug
+  reportDate  DateTime @db.Date
+  reportCount Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, role, reportDate])
+  @@index([reportDate, role])
+}
+
+model PropertyImage {
+  id         String   @id @default(cuid())
+  propertyId String
+  url        String
+  altText    String
+  sortOrder  Int      @default(0)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId, sortOrder])
+}
+
+model FavoriteProperty {
+  id         String   @id @default(cuid())
+  userId     String
+  propertyId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
+  @@index([userId, createdAt])
+}
+
+model Video {
+  id                       String                    @id @default(cuid())
+  title                    String
+  description              String?
+  channelName              String
+  thumbnailUrl             String?
+  playbackUrl              String
+  duration                 String?
+  address                  String?
+  latitude                 Float?
+  longitude                Float?
+  userTypes                RoleSlug[]
+  published                Boolean                   @default(true)
+  deletedAt                DateTime?
+  createdAt                DateTime                  @default(now())
+  updatedAt                DateTime                  @updatedAt
+  favorites                FavoriteVideo[]
+  tags                     VideoTag[]
+  categories               VideoCategoryAssignment[]
+  advertisementAttachments AdvertisementVideo[]
+
+  @@index([published, deletedAt, createdAt])
+  @@index([latitude, longitude])
+}
+
+model FavoriteVideo {
+  id        String   @id @default(cuid())
+  userId    String
+  videoId   String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, videoId])
+  @@index([userId, createdAt])
+}
+
+model VideoTag {
+  id        String    @id @default(cuid())
+  videoId   String
+  tagId     String
+  createdAt DateTime  @default(now())
+  video     Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  tag       CmsOption @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, tagId])
+  @@index([tagId, createdAt])
+}
+
+model VideoCategoryAssignment {
+  id         String        @id @default(cuid())
+  videoId    String
+  categoryId String
+  createdAt  DateTime      @default(now())
+  video      Video         @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  category   VideoCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([videoId, categoryId])
+  @@index([categoryId, createdAt])
+}
+
+model Lead {
+  id            String     @id @default(cuid())
+  requesterId   String
+  agentId       String
+  propertyId    String?
+  status        LeadStatus @default(NEW)
+  subject       String
+  message       String?
+  source        String?
+  scheduledAt   DateTime?
+  addToCalendar Boolean    @default(false)
+  googleEventId String?    @unique
+  closedAt      DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  requester     User       @relation("LeadRequester", fields: [requesterId], references: [id])
+  agent         User       @relation("LeadAgent", fields: [agentId], references: [id])
+  property      Property?  @relation(fields: [propertyId], references: [id])
+
+  @@index([agentId, status, createdAt])
+  @@index([requesterId, createdAt])
+  @@index([agentId, scheduledAt])
+}
+
+model LeadStatusOption {
+  id             String    @id @default(cuid())
+  name           String
+  normalizedName String    @unique
+  active         Boolean   @default(true)
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model QuestionGroup {
+  id             String         @id @default(cuid())
+  name           String
+  normalizedName String         @unique
+  active         Boolean        @default(true)
+  deletedAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  questions      QuestionBank[]
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model QuestionBank {
+  id              String                 @id @default(cuid())
+  questionGroupId String
+  questionText    String
+  active          Boolean                @default(true)
+  deletedAt       DateTime?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  questionGroup   QuestionGroup          @relation(fields: [questionGroupId], references: [id], onDelete: Restrict)
+  answers         QuestionBankAnswer[]
+  displayOrder    QuestionBankOrder?
+  userAnswers     UserOnboardingAnswer[]
+
+  @@index([questionGroupId, active, deletedAt, createdAt])
+  @@index([active, deletedAt, createdAt])
+}
+
+model QuestionBankAnswer {
+  id            String                 @id @default(cuid())
+  questionId    String
+  answerText    String
+  userTypeId    Int?
+  minimumAmount Decimal?               @db.Decimal(14, 2)
+  maximumAmount Decimal?               @db.Decimal(14, 2)
+  area          String?
+  active        Boolean                @default(true)
+  sortOrder     Int                    @default(0)
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  question      QuestionBank           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  userAnswers   UserOnboardingAnswer[]
+
+  @@index([questionId, sortOrder])
+  @@index([userTypeId])
+}
+
+model UserOnboardingAnswer {
+  id         String              @id @default(cuid())
+  userId     String
+  questionId String
+  answerId   String?
+  answerText String?
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   QuestionBank        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answer     QuestionBankAnswer? @relation(fields: [answerId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, questionId])
+  @@index([questionId, answerId])
+}
+
+model QuestionBankOrder {
+  id             String       @id @default(cuid())
+  questionBankId String       @unique
+  showOrder      Int
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  questionBank   QuestionBank @relation(fields: [questionBankId], references: [id], onDelete: Cascade)
+
+  @@index([showOrder])
+  @@index([active, showOrder])
+}
+
+model SiteFeature {
+  id             String    @id @default(cuid())
+  name           String
+  normalizedName String    @unique
+  description    String
+  icon           String
+  color          String
+  active         Boolean   @default(false)
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model SocialLink {
+  id              String    @id @default(cuid())
+  socialTitle     String
+  normalizedTitle String
+  url             String
+  hierarchy       Int
+  icon            String
+  display         Int
+  color           String
+  size            String
+  active          Boolean   @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([active, deletedAt, hierarchy])
+  @@index([normalizedTitle])
+}
+
+model TrustedBrand {
+  id        String    @id @default(cuid())
+  title     String
+  slug      String    @unique
+  photo     String
+  active    Boolean   @default(false)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model Partner {
+  id             String    @id @default(cuid())
+  name           String
+  normalizedName String    @unique
+  shortDesc      String
+  logo           String
+  active         Boolean   @default(false)
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model ReleaseNote {
+  id          String    @id @default(cuid())
+  title       String
+  versionName String
+  slug        String    @unique
+  details     String
+  active      Boolean   @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([active, deletedAt, createdAt])
+  @@index([versionName])
+}
+
+model MessageTemplate {
+  id           String              @id @default(cuid())
+  type         MessageTemplateType
+  name         String
+  slug         String
+  emailSubject String?
+  body         String
+  active       Boolean             @default(false)
+  deletedAt    DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@unique([type, slug])
+  @@index([type, active, deletedAt, createdAt])
+}
+
+model SubscriptionPlan {
+  id             String          @id @default(cuid())
+  name           String
+  slug           String          @unique
+  description    String
+  role           RoleSlug
+  availableRoles RoleSlug[]
+  price          Decimal         @db.Decimal(10, 2)
+  interval       BillingInterval
+  productType    String          @default("recurring")
+  durationDays   Int             @default(30)
+  trialDays      Int             @default(0)
+  features       Json
+  active         Boolean         @default(true)
+  deletedAt      DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  subscriptions  Subscription[]
+
+  @@index([role, active, deletedAt])
+}
+
+model Plan {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  name        String
+  description String
+  active      Boolean          @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  features    PlanFeature[]
+  prices      PlanPrice[]
+  reviews     CustomerReview[]
+
+  @@index([active, deletedAt])
+  @@index([name])
+}
+
+model PlanFeature {
+  id          String  @id @default(cuid())
+  planId      String
+  feature     String
+  description String
+  isIncluded  Boolean @default(false)
+  sortOrder   Int     @default(0)
+  plan        Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId, sortOrder])
+}
+
+model PlanPrice {
+  id           String          @id @default(cuid())
+  planId       String
+  billingCycle BillingInterval
+  price        Decimal         @db.Decimal(10, 2)
+  discount     Decimal         @default(0) @db.Decimal(10, 2)
+  finalPrice   Decimal         @db.Decimal(10, 2)
+  sortOrder    Int             @default(0)
+  plan         Plan            @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId, sortOrder])
+}
+
+model CustomerReview {
+  id        String    @id @default(cuid())
+  planId    String
+  name      String
+  rating    Int
+  review    String
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  plan      Plan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([planId, deletedAt, createdAt])
+  @@index([name])
+}
+
+model Subscription {
+  id                 String             @id @default(cuid())
+  userId             String
+  planId             String
+  status             SubscriptionStatus @default(TRIALING)
+  provider           String?
+  providerReference  String?
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  user               User               @relation(fields: [userId], references: [id])
+  plan               SubscriptionPlan   @relation(fields: [planId], references: [id])
+  payments           Payment[]
+
+  @@index([userId, status])
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  userId            String
+  subscriptionId    String?
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("USD")
+  status            PaymentStatus @default(PENDING)
+  provider          String?
+  providerReference String?
+  invoiceNumber     String?
+  customerEmail     String?
+  invoicePdfUrl     String?
+  hostedInvoiceUrl  String?
+  providerCreatedAt DateTime?
+  paidAt            DateTime?
+  createdAt         DateTime      @default(now())
+  user              User          @relation(fields: [userId], references: [id])
+  subscription      Subscription? @relation(fields: [subscriptionId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([invoiceNumber])
+}
+
+model PaymentGateway {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  params    Json
+  active    Boolean   @default(false)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([active, deletedAt])
+}
+
+model AdPlacement {
+  id                  String                   @id @default(cuid())
+  name                String
+  slug                String                   @unique
+  width               Int
+  height              Int
+  active              Boolean                  @default(true)
+  deletedAt           DateTime?
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  advertisements      Advertisement[]
+  campaignAttachments AdvertisementPlacement[]
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model AdSetting {
+  id        String   @id @default("global")
+  cpcValue  Decimal  @db.Decimal(10, 5)
+  cpmValue  Decimal  @db.Decimal(10, 5)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model FrontendMenuPosition {
+  id        String             @id @default(cuid())
+  name      String
+  slug      String             @unique
+  serials   Int
+  active    Boolean            @default(false)
+  deletedAt DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  menuItems FrontendMenuItem[]
+
+  @@index([active, deletedAt, serials])
+}
+
+model AdminMenuItem {
+  id            String          @id @default(cuid())
+  nodeName      String
+  routeName     String?
+  routeLocation String?
+  parentId      String?
+  icon          String          @default("fas fa-upload")
+  serials       Int             @default(0)
+  active        Boolean         @default(false)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  parent        AdminMenuItem?  @relation("AdminMenuHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children      AdminMenuItem[] @relation("AdminMenuHierarchy")
+
+  @@index([parentId, serials])
+  @@index([active])
+}
+
+model FrontendMenuItem {
+  id          String               @id @default(cuid())
+  positionId  String
+  menuName    String
+  path        String
+  externalUrl String?
+  svgIcon     String?
+  linkType    String
+  icon        String               @default("fas fa-upload")
+  image       String?
+  parentId    String?
+  serials     Int                  @default(0)
+  active      Boolean              @default(false)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  position    FrontendMenuPosition @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  parent      FrontendMenuItem?    @relation("FrontendMenuHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children    FrontendMenuItem[]   @relation("FrontendMenuHierarchy")
+
+  @@index([positionId, parentId, serials])
+  @@index([active])
+}
+
+model ProfileQuestion {
+  id        String                  @id @default(cuid())
+  title     String
+  active    Boolean                 @default(false)
+  deletedAt DateTime?
+  createdAt DateTime                @default(now())
+  updatedAt DateTime                @updatedAt
+  answers   ProfileQuestionAnswer[]
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model ProfileQuestionAnswer {
+  id         String          @id @default(cuid())
+  questionId String
+  answerText String
+  sortOrder  Int             @default(0)
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  question   ProfileQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, sortOrder])
+}
+
+model VideoCategory {
+  id          String                    @id @default(cuid())
+  name        String
+  slug        String                    @unique
+  description String?
+  image       String?
+  active      Boolean                   @default(true)
+  deletedAt   DateTime?
+  createdAt   DateTime                  @default(now())
+  updatedAt   DateTime                  @updatedAt
+  videos      VideoCategoryAssignment[]
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model SeoMeta {
+  id                 String    @id @default(cuid())
+  title              String
+  description        String
+  ogTitle            String
+  ogDescription      String
+  ogImage            String
+  ogImageAlt         String
+  ogUrl              String
+  ogType             String
+  ogLocale           String
+  twitterCard        String
+  twitterTitle       String
+  twitterSite        String
+  twitterDescription String
+  twitterImage       String
+  twitterImageAlt    String
+  twitterCreator     String
+  keywords           String
+  robots             String
+  author             String
+  publisher          String
+  canonical          String
+  slug               String    @unique
+  active             Boolean   @default(true)
+  deletedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model EmailSubscriber {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  subscribedAt DateTime  @default(now())
+  expiresAt    DateTime?
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([active, subscribedAt])
+}
+
+model Feedback {
+  id        String          @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  images    FeedbackImage[]
+
+  @@index([createdAt])
+  @@index([email, createdAt])
+}
+
+model FeedbackImage {
+  id         String   @id @default(cuid())
+  feedbackId String
+  url        String
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  feedback   Feedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+
+  @@index([feedbackId, sortOrder])
+}
+
+model Advertisement {
+  id                   String                   @id @default(cuid())
+  advertiserId         String
+  placementId          String
+  title                String
+  description          String                   @default("")
+  destinationUrl       String
+  imageUrl             String
+  mediaType            Int                      @default(1)
+  chargeForImpression  Boolean                  @default(true)
+  chargeForClick       Boolean                  @default(true)
+  status               AdvertisementStatus      @default(DRAFT)
+  startsAt             DateTime
+  endsAt               DateTime
+  budget               Decimal                  @db.Decimal(12, 2)
+  deletedAt            DateTime?
+  createdAt            DateTime                 @default(now())
+  updatedAt            DateTime                 @updatedAt
+  advertiser           User                     @relation(fields: [advertiserId], references: [id])
+  placement            AdPlacement              @relation(fields: [placementId], references: [id])
+  events               AdvertisementEvent[]
+  placementAttachments AdvertisementPlacement[]
+  videoAttachments     AdvertisementVideo[]
+  ledgers              AdvertisementLedger[]
+
+  @@index([advertiserId, deletedAt, status])
+  @@index([placementId, status, startsAt, endsAt])
+}
+
+model AdvertisementPlacement {
+  id              String        @id @default(cuid())
+  advertisementId String
+  placementId     String
+  displayOrder    Int           @default(1)
+  active          Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  advertisement   Advertisement @relation(fields: [advertisementId], references: [id], onDelete: Cascade)
+  placement       AdPlacement   @relation(fields: [placementId], references: [id], onDelete: Cascade)
+
+  @@unique([advertisementId, placementId])
+  @@index([placementId, active, displayOrder])
+}
+
+model AdvertisementVideo {
+  id              String        @id @default(cuid())
+  advertisementId String
+  videoId         String
+  displayTime     Int           @default(10)
+  displayOrder    Int           @default(1)
+  active          Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  advertisement   Advertisement @relation(fields: [advertisementId], references: [id], onDelete: Cascade)
+  video           Video         @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([advertisementId, videoId])
+  @@index([videoId, active, displayOrder])
+}
+
+model AdvertisementLedger {
+  id                String        @id @default(cuid())
+  advertisementId   String
+  type              String
+  action            String
+  amount            Decimal       @db.Decimal(12, 5)
+  providerReference String?
+  createdAt         DateTime      @default(now())
+  advertisement     Advertisement @relation(fields: [advertisementId], references: [id], onDelete: Cascade)
+
+  @@index([advertisementId, createdAt])
+  @@index([advertisementId, type, action])
+}
+
+model AdvertisementEvent {
+  id              String        @id @default(cuid())
+  advertisementId String
+  type            String
+  createdAt       DateTime      @default(now())
+  advertisement   Advertisement @relation(fields: [advertisementId], references: [id], onDelete: Cascade)
+
+  @@index([advertisementId, type, createdAt])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType @default(SYSTEM)
+  title     String
+  message   String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+model Language {
+  id        String    @id @default(cuid())
+  name      String
+  code      String    @unique
+  active    Boolean   @default(true)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model CmsOption {
+  id              String           @id @default(cuid())
+  type            CmsOptionType
+  value           String
+  normalizedValue String
+  active          Boolean          @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  genderUsers     User[]           @relation("UserGender")
+  religionUsers   User[]           @relation("UserReligion")
+  videoTags       VideoTag[]
+  eventDetails    CmsEventDetail[]
+
+  @@unique([type, normalizedValue])
+  @@index([type, active, deletedAt])
+  @@index([type, createdAt])
+}
+
+model CmsCategory {
+  id          String          @id @default(cuid())
+  type        CmsCategoryType
+  title       String
+  slug        String
+  description String?
+  parentId    String?
+  active      Boolean         @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  parent      CmsCategory?    @relation("CmsCategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    CmsCategory[]   @relation("CmsCategoryTree")
+  contents    CmsContent[]
+
+  @@unique([type, slug])
+  @@index([type, active, deletedAt])
+  @@index([type, parentId])
+}
+
+model CmsContent {
+  id             String           @id @default(cuid())
+  type           CmsContentType
+  title          String
+  slug           String
+  categoryId     String
+  photo          String?
+  thumbnailImage String?
+  description    String?
+  body           String?
+  active         Boolean          @default(false)
+  deletedAt      DateTime?
+  isExternal     Boolean          @default(false)
+  externalUrl    String?
+  onHeadline     Boolean          @default(false)
+  seoEnabled     Boolean          @default(false)
+  seo            Json?
+  clientName     String?
+  projectUrl     String?
+  completionDate DateTime?
+  technologies   String?
+  coverPhoto     String?
+  embedCode      String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  category       CmsCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  eventDetails   CmsEventDetail[]
+
+  @@unique([type, slug])
+  @@index([type, active, deletedAt, createdAt])
+  @@index([categoryId, createdAt])
+}
+
+model CmsEventDetail {
+  id        String     @id @default(cuid())
+  contentId String
+  yearId    String
+  venue     String
+  startDate DateTime
+  endDate   DateTime
+  active    Boolean    @default(false)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  content   CmsContent @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  year      CmsOption  @relation(fields: [yearId], references: [id], onDelete: Restrict)
+
+  @@index([contentId, startDate])
+  @@index([yearId, startDate])
+}
+
+model Compliance {
+  id          String             @id @default(cuid())
+  title       String
+  slug        String             @unique
+  description String             @db.Text
+  images      String             @db.Text
+  icon        String
+  color       String
+  totalPrice  Decimal            @db.Decimal(12, 2)
+  active      Boolean            @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  details     ComplianceDetail[]
+
+  @@index([active, deletedAt, createdAt])
+}
+
+model ComplianceDetail {
+  id           String     @id @default(cuid())
+  complianceId String
+  title        String
+  details      String     @db.Text
+  price        Decimal    @default(0) @db.Decimal(12, 2)
+  active       Boolean    @default(false)
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  compliance   Compliance @relation(fields: [complianceId], references: [id], onDelete: Cascade)
+
+  @@index([complianceId, sortOrder])
+}
+
+model Country {
+  id                    String    @id @default(cuid())
+  numCode               Int       @unique
+  alpha2Code            String    @unique
+  alpha3Code            String    @unique
+  enShortName           String    @unique
+  nationality           String
+  active                Boolean   @default(false)
+  deletedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  nationalityUsers      User[]    @relation("UserNationality")
+  presentAddressUsers   User[]    @relation("UserPresentCountry")
+  permanentAddressUsers User[]    @relation("UserPermanentCountry")
+
+  @@index([active, deletedAt])
+  @@index([createdAt])
+}
+
+model Currency {
+  id           String    @id @default(cuid())
+  name         String
+  code         String    @unique
+  exchangeRate Decimal   @db.Decimal(18, 6)
+  active       Boolean   @default(false)
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([active, deletedAt])
+  @@index([createdAt])
+}
+
+model FaqCategory {
+  id        String        @id @default(cuid())
+  parentId  String?
+  name      String
+  slug      String        @unique
+  sortOrder Int           @default(0)
+  active    Boolean       @default(true)
+  deletedAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  parent    FaqCategory?  @relation("FaqCategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  FaqCategory[] @relation("FaqCategoryTree")
+  faqs      Faq[]
+
+  @@index([parentId, active, sortOrder])
+}
+
+model Faq {
+  id         String      @id @default(cuid())
+  categoryId String
+  question   String
+  answer     String
+  type       Int         @default(1)
+  embedUrl   String?
+  attachment String?
+  sortOrder  Int         @default(0)
+  active     Boolean     @default(true)
+  deletedAt  DateTime?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  category   FaqCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId, active, sortOrder])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([userId, createdAt])
+}
