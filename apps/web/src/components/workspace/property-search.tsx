@@ -50,7 +50,7 @@ export async function PropertySearch({
   const search = valueOf(params, "q") || valueOf(params, "search");
   const query = new URLSearchParams({
     page: valueOf(params, "page") || "1",
-    length: view === "map" ? "6" : "9",
+    length: view === "map" ? "6" : "9",                                                                                                                                                                                                                                       
   });
   if (search) query.set("search", search);
   for (const filter of passthroughFilters) {
@@ -60,11 +60,11 @@ export async function PropertySearch({
 
   const endpoint = token ? "/api/v1/member-properties" : "/api/v1/property";
   const markerQuery = new URLSearchParams(query);
-  markerQuery.set("page", "1");
+  markerQuery.set("page", "1");                 
   markerQuery.set("length", "100");
   markerQuery.set("paginate", "false");
   const [response, markerResponse] = await Promise.all([
-    serverApi<ListResponse<PropertyItem>>(
+    serverApi<ListResponse<PropertyItem>>(                       
       `${endpoint}?${query}`,
       {},
       token ?? undefined,

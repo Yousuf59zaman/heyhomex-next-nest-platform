@@ -1,19 +1,5 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYREGULAR.OTF") format("opentype");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "SF Pro Display";
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF") format("opentype");
-  font-weight: 700;
-  font-display: swap;
-}
-
 :root {
   color-scheme: light;
 }
@@ -28,7 +14,7 @@ html {
 
 body {
   margin: 0;
-  font-family: "SF Pro Display", Arial, sans-serif;
+  font-family: "SF Pro Display", system-ui, Arial, sans-serif;
 }
 
 button,

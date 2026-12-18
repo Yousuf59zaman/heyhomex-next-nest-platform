@@ -92,7 +92,7 @@ export class ListPropertiesQueryDto extends PaginationQueryDto {
   @Max(180)
   bottom_right_lng?: number;
 
-  @ApiPropertyOptional({ default: true })
+  @ApiPropertyOptional({ type: Boolean, default: true })
   @IsOptional()
   @Transform(
     ({ value }) => value !== false && value !== 'false' && value !== '0',

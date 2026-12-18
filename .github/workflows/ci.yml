@@ -1,0 +1,47 @@
+name: CI
+on:
+  push:
+    branches: [dev-yousuf]
+  pull_request:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: "postgresql://ci:ci@127.0.0.1:5432/heyhomex_ci"
+      API_INTERNAL_URL: "http://127.0.0.1:4000"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Run API unit tests
+        run: pnpm --filter @heyhomex/api exec jest --runInBand
+
+      - name: Build web and API
+        run: pnpm build
+
+      - name: Check types
+        run: pnpm typecheck
