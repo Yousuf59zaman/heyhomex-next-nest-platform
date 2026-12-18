@@ -26,13 +26,12 @@ Thumbs.db
 /docs/source-inventory.md
 /docs/parity-audit.md
 
-# Assets identical to the frozen reference; keep local copies for the reviewer walkthrough.
+# Keep unused reference assets, fonts and verification files local.
 /apps/web/public/ads/mid-roll-ad.xml
 /apps/web/public/ads/post-roll-ad.xml
 /apps/web/public/ads/pre-roll-ad.xml
 /apps/web/public/data/military-bases.json
 /apps/web/public/data/school.json
-/apps/web/public/favicon.ico
 /apps/web/public/fonts/sf-pro-display/SFPRODISPLAYBLACKITALIC.OTF
 /apps/web/public/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF
 /apps/web/public/fonts/sf-pro-display/SFPRODISPLAYHEAVYITALIC.OTF
@@ -49,28 +48,7 @@ Thumbs.db
 /apps/web/public/images/admin/user-analytics/jessica-alba.png
 /apps/web/public/images/admin/user-analytics/marcus-thompson.png
 /apps/web/public/images/admin/user-analytics/sarah-jenkins.png
-/apps/web/public/images/agents/1.png
-/apps/web/public/images/agents/2.jpg
-/apps/web/public/images/agents/cover-placeholder.jpg
-/apps/web/public/images/agents/demo1.jpg
-/apps/web/public/images/agents/demo2.jpg
-/apps/web/public/images/agents/demo3.jpg
-/apps/web/public/images/dashboard/1.png
-/apps/web/public/images/dashboard/2.png
-/apps/web/public/images/dashboard/3.png
-/apps/web/public/images/dashboard/Rectangle_image.jpg
-/apps/web/public/images/dashboard/map.png
-/apps/web/public/images/dashboard/property1.jpg
-/apps/web/public/images/dashboard/video/1.png
-/apps/web/public/images/dashboard/video/2.png
-/apps/web/public/images/dashboard/video/3.png
-/apps/web/public/images/effect-onlight.png
-/apps/web/public/images/home/background.png
-/apps/web/public/images/home/home_logo.png
-/apps/web/public/images/home/neighborhood1.jpg
-/apps/web/public/images/home/neighborhood2.jpg
 /apps/web/public/images/icons/graduate-hat.png
-/apps/web/public/images/logo.png
 /apps/web/public/leaflet/layers-2x.png
 /apps/web/public/leaflet/layers.png
 /apps/web/public/leaflet/marker-icon-2x.png
@@ -93,7 +71,6 @@ Thumbs.db
 /apps/web/public/svg/dashboard/card-bath.svg
 /apps/web/public/svg/dashboard/card-cube.svg
 /apps/web/public/svg/dashboard/card.bed.svg
-/apps/web/public/svg/dashboard/home_logo.svg
 /apps/web/public/svg/icons/click.svg
 /apps/web/public/svg/icons/cost.svg
 /apps/web/public/svg/icons/cpc.svg
@@ -113,7 +90,4 @@ Thumbs.db
 /apps/web/public/svg/menubar/search.svg
 /apps/web/public/svg/menubar/setting.svg
 /apps/web/public/svg/menubar/video.svg
-/apps/web/public/svg/not-found-img.svg
 /apps/web/public/svg/profile_not_found.png
-/apps/web/public/video/HomePageVideo.mp4
-/apps/web/public/video/HomeVideo.mp4
