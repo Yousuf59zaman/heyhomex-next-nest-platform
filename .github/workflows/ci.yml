@@ -38,7 +38,7 @@ jobs:
         run: pnpm lint
 
       - name: Run API unit tests
-        run: pnpm --filter @heyhomex/api test -- --runInBand
+        run: pnpm --filter @heyhomex/api exec jest --runInBand
 
       - name: Build web and API
         run: pnpm build
