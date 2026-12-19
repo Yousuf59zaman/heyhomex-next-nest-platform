@@ -84,7 +84,10 @@ export async function PropertySearch({
     title: property.name,
     subtitle: `${property.address}, ${property.city}`,
     href: `${basePath}/property/${property.slug}`,
-    markerLabel: compactMoney(property.price),
+    markerLabel:
+      property.listing_type === "RENT"
+        ? `${compactMoney(property.price)}/mo`
+        : compactMoney(property.price),
     location: property.location,
   }));
 

@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { VideoFavoriteButton } from "@/components/videos/video-favorite-button";
 import { VideoPlayer } from "@/components/videos/video-player";
-import { serverApi } from "@/lib/api/server";
+import { ApiResponseError, serverApi } from "@/lib/api/server";
 import { getSessionToken } from "@/lib/auth/session";
 import type { VideoItem } from "@/types/property";
 
@@ -17,7 +18,10 @@ export default async function WatchPage({
     `/api/v1/member-videos/${id}`,
     {},
     token ?? undefined,
-  );
+  ).catch((error: unknown) => {
+    if (error instanceof ApiResponseError && error.status === 404) notFound();
+    throw error;
+  });
   const video = response.data;
   return (
     <div className="mx-auto max-w-5xl">

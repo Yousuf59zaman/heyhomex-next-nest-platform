@@ -43,11 +43,23 @@ export async function CitizenDashboard({
   const token = await getSessionToken();
   const [propertyResult, videoResult, favoriteResult] =
     await Promise.allSettled([
-      serverApi<ListResponse<PropertyItem>>("/api/v1/property?page=1&length=6"),
-      serverApi<ListResponse<VideoItem>>("/api/videos/list?page=1&limit=3"),
+      serverApi<ListResponse<PropertyItem>>(
+        token
+          ? "/api/v1/member-properties?page=1&length=6"
+          : "/api/v1/property?page=1&length=6",
+        {},
+        token ?? undefined,
+      ),
+      serverApi<ListResponse<VideoItem>>(
+        token
+          ? "/api/v1/member-videos?page=1&length=3"
+          : "/api/videos/list?page=1&limit=3",
+        {},
+        token ?? undefined,
+      ),
       token
         ? serverApi<ListResponse<PropertyItem>>(
-            "/api/v1/favorite-properties/list?page=1&length=3",
+            "/api/v1/favorite-properties/list?page=1&length=6",
             {},
             token,
           )
@@ -58,7 +70,7 @@ export async function CitizenDashboard({
               meta: {
                 current_page: 1,
                 last_page: 1,
-                per_page: 3,
+                per_page: 6,
                 from: null,
                 to: null,
                 total: 0,
@@ -68,10 +80,20 @@ export async function CitizenDashboard({
     ]);
   const properties =
     propertyResult.status === "fulfilled" ? propertyResult.value.data.data : [];
+  const totalProperties =
+    propertyResult.status === "fulfilled"
+      ? propertyResult.value.data.meta.total
+      : 0;
   const videos =
     videoResult.status === "fulfilled" ? videoResult.value.data.data : [];
+  const totalVideos =
+    videoResult.status === "fulfilled" ? videoResult.value.data.meta.total : 0;
   const favorites =
     favoriteResult.status === "fulfilled" ? favoriteResult.value.data.data : [];
+  const totalFavorites =
+    favoriteResult.status === "fulfilled"
+      ? favoriteResult.value.data.meta.total
+      : 0;
   const copy = personaCopy[persona];
 
   return (
@@ -115,7 +137,7 @@ export async function CitizenDashboard({
           <span className="grid size-10 place-items-center rounded-xl bg-[#edf1f4] text-[#18222c]">
             <Home className="size-5" />
           </span>
-          <p className="mt-4 text-2xl font-bold">{properties.length}</p>
+          <p className="mt-4 text-2xl font-bold">{totalProperties}</p>
           <p className="text-sm text-[#73808c]">
             Featured homes ready to explore
           </p>
@@ -127,7 +149,7 @@ export async function CitizenDashboard({
           <span className="grid size-10 place-items-center rounded-xl bg-[#fff0f0] text-[#ff6666]">
             <Bookmark className="size-5" />
           </span>
-          <p className="mt-4 text-2xl font-bold">{favorites.length}</p>
+          <p className="mt-4 text-2xl font-bold">{totalFavorites}</p>
           <p className="text-sm text-[#73808c]">
             Saved properties in your shortlist
           </p>
@@ -139,7 +161,7 @@ export async function CitizenDashboard({
           <span className="grid size-10 place-items-center rounded-xl bg-[#eef3ff] text-[#4c78d8]">
             <PlayCircle className="size-5" />
           </span>
-          <p className="mt-4 text-2xl font-bold">{videos.length}</p>
+          <p className="mt-4 text-2xl font-bold">{totalVideos}</p>
           <p className="text-sm text-[#73808c]">
             Fresh neighborhood and market guides
           </p>
@@ -170,7 +192,9 @@ export async function CitizenDashboard({
                 key={property.id}
                 property={{
                   ...property,
-                  is_favorite: favorites.some(({ id }) => id === property.id),
+                  is_favorite:
+                    property.is_favorite ||
+                    favorites.some(({ id }) => id === property.id),
                 }}
                 basePath={basePath}
               />

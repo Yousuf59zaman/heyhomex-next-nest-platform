@@ -10,17 +10,43 @@ const money = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
+const statusStyles: Record<
+  NonNullable<PropertyItem["status"]>,
+  { label: string; className: string }
+> = {
+  PUBLISHED: {
+    label: "Published",
+    className: "bg-[#0f766e]/95 text-white",
+  },
+  PENDING_REVIEW: {
+    label: "Pending review",
+    className: "bg-[#b45309]/95 text-white",
+  },
+  DRAFT: {
+    label: "Draft",
+    className: "bg-[#475569]/95 text-white",
+  },
+  ARCHIVED: {
+    label: "Archived",
+    className: "bg-[#334155]/95 text-white",
+  },
+};
+
 export function PropertyCard({
   property,
   basePath,
   allowFavorite = true,
   refreshOnFavoriteChange = false,
+  showStatus = false,
 }: {
   property: PropertyItem;
   basePath: string;
   allowFavorite?: boolean;
   refreshOnFavoriteChange?: boolean;
+  showStatus?: boolean;
 }) {
+  const statusBadge =
+    showStatus && property.status ? statusStyles[property.status] : null;
   return (
     <article className="group overflow-hidden rounded-2xl border border-[#e1e6ea] bg-white shadow-[0_6px_24px_rgba(18,26,34,0.06)] transition hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(18,26,34,0.12)]">
       <div className="relative aspect-[16/10] overflow-hidden bg-[#e8edf1]">
@@ -33,9 +59,18 @@ export function PropertyCard({
             sizes="(max-width: 768px) 100vw, 33vw"
           />
         ) : null}
-        <span className="absolute left-3 top-3 rounded-full bg-[#18222c]/90 px-3 py-1 text-[11px] font-bold text-white backdrop-blur">
-          {property.listing_type === "SALE" ? "For sale" : "For rent"}
-        </span>
+        <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+          <span className="rounded-full bg-[#18222c]/90 px-3 py-1 text-[11px] font-bold text-white backdrop-blur">
+            {property.listing_type === "SALE" ? "For sale" : "For rent"}
+          </span>
+          {statusBadge ? (
+            <span
+              className={`rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur ${statusBadge.className}`}
+            >
+              {statusBadge.label}
+            </span>
+          ) : null}
+        </div>
         {allowFavorite ? (
           <span className="absolute right-3 top-3">
             <FavoriteButton
@@ -59,6 +94,9 @@ export function PropertyCard({
           </div>
           <p className="shrink-0 text-sm font-bold text-[#18222c]">
             {money.format(property.price)}
+            {property.listing_type === "RENT" ? (
+              <span className="text-xs font-medium text-[#778491]">/mo</span>
+            ) : null}
           </p>
         </div>
         <div className="mt-4 flex items-center gap-4 border-t border-[#edf0f2] pt-3 text-xs text-[#667482]">
