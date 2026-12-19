@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { ListingStatus, type Prisma } from '@prisma/client';
+import { ListingStatus, RoleSlug, type Prisma } from '@prisma/client';
 import { paginationMeta } from '../common/pagination';
 import type { AuthenticatedUser } from '../auth/types/authenticated-user';
 import { PrismaService } from '../prisma/prisma.service';
@@ -86,8 +86,14 @@ export class PropertiesService {
   async detail(idOrSlug: string, userId?: string) {
     const property = await this.prisma.property.findFirst({
       where: {
-        OR: [{ id: idOrSlug }, { slug: idOrSlug }],
-        status: ListingStatus.PUBLISHED,
+        AND: [
+          { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
+          userId
+            ? {
+                OR: [{ status: ListingStatus.PUBLISHED }, { agentId: userId }],
+              }
+            : { status: ListingStatus.PUBLISHED },
+        ],
       },
       include: {
         images: { orderBy: { sortOrder: 'asc' } },
@@ -110,8 +116,19 @@ export class PropertiesService {
     return { status: true, data: this.toPropertyDto(property) };
   }
 
-  async listByAgent(agentId: string, page: number, perPage: number) {
-    const where = { agentId };
+  async listByAgent(
+    agentId: string,
+    page: number,
+    perPage: number,
+    viewer?: AuthenticatedUser,
+  ) {
+    const canSeeUnpublished =
+      viewer?.id === agentId ||
+      viewer?.currentRole === RoleSlug.ADMIN ||
+      viewer?.currentRole === RoleSlug.CMS_MANAGER;
+    const where: Prisma.PropertyWhereInput = canSeeUnpublished
+      ? { agentId }
+      : { agentId, status: ListingStatus.PUBLISHED };
     const [properties, total] = await this.prisma.$transaction([
       this.prisma.property.findMany({
         where,

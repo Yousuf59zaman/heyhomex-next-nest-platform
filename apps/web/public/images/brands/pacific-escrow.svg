@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">
+  <rect width="240" height="64" rx="12" fill="#F4F7FA"/>
+  <rect x="14" y="14" width="36" height="36" rx="9" fill="#1D4E89"/>
+  <path d="M22 35C25 31 29 31 32 34C35 37 39 37 42 33" stroke="#7AD3F6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M22 28C25 24 29 24 32 27C35 30 39 30 42 26" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <text x="62" y="30" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#18222C">PACIFIC ESCROW</text>
+  <text x="62" y="45" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" font-weight="500" fill="#637282">Title &amp; Closing Trust</text>
+</svg>

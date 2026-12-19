@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">
+  <rect width="240" height="64" rx="12" fill="#EEF4FA"/>
+  <rect x="14" y="14" width="36" height="36" rx="9" fill="#0D9488"/>
+  <path d="M23 37L29 29L34 33L41 25" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="62" y="30" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13.5" font-weight="700" fill="#18222C">COASTAL LENDING</text>
+  <text x="62" y="45" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" font-weight="500" fill="#5B6E80">VA &amp; Local Mortgages</text>
+</svg>

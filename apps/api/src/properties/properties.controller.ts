@@ -118,6 +118,7 @@ export class AgentPropertiesController {
 
   @Get(':agentId/properties')
   list(
+    @CurrentUser() user: AuthenticatedUser,
     @Param('agentId') agentId: string,
     @Query() query: SearchPaginationQueryDto,
   ) {
@@ -125,6 +126,7 @@ export class AgentPropertiesController {
       agentId,
       query.page,
       query.length ?? query.limit ?? query.per_page,
+      user,
     );
   }
 }
