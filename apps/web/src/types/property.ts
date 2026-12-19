@@ -13,6 +13,7 @@ export interface PropertyItem {
   category: string;
   home_type: string;
   listing_type: "SALE" | "RENT";
+  status?: "DRAFT" | "PUBLISHED" | "PENDING_REVIEW" | "ARCHIVED";
   image_url: string | null;
   other_images: string[];
   location: { latitude: number; longitude: number } | null;

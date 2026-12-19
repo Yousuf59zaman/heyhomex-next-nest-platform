@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">
+  <rect width="240" height="64" rx="12" fill="#F4F7FA"/>
+  <rect x="14" y="14" width="36" height="36" rx="9" fill="#0F766E"/>
+  <path d="M24 32L29.5 37.5L40 26.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="62" y="30" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#18222C">OAHU INSPECT</text>
+  <text x="62" y="45" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" font-weight="500" fill="#637282">Certified Home Reviews</text>
+</svg>

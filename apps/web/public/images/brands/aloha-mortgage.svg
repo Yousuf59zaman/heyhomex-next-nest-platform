@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">
+  <rect width="240" height="64" rx="12" fill="#F4F7FA"/>
+  <rect x="14" y="14" width="36" height="36" rx="9" fill="#18222C"/>
+  <path d="M23 36L32 23L41 36H36.8L32 29.2L27.2 36H23Z" fill="#FF6666"/>
+  <rect x="28" y="37" width="8" height="3.5" rx="1.5" fill="#FFFFFF"/>
+  <text x="62" y="30" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="14" font-weight="700" fill="#18222C">ALOHA MORTGAGE</text>
+  <text x="62" y="45" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" font-weight="500" fill="#637282">Island Home Lending</text>
+</svg>

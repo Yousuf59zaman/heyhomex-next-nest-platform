@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" fill="none">
+  <rect width="240" height="64" rx="12" fill="#EEF4FA"/>
+  <rect x="14" y="14" width="36" height="36" rx="9" fill="#2B5B84"/>
+  <path d="M23 34L32 24L41 34V40H35V35H29V40H23V34Z" fill="#FFFFFF"/>
+  <text x="62" y="30" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13.5" font-weight="700" fill="#18222C">OAHU RELOCATION</text>
+  <text x="62" y="45" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" font-weight="500" fill="#5B6E80">PCS &amp; Family Moving</text>
+</svg>
